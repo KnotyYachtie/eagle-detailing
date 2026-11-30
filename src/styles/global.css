@@ -125,7 +125,6 @@
 }
 
 html {
-  scroll-padding-top: calc(var(--header-h, 4.5rem) + 0.5rem);
   /* Stable vertical scrollbox + hidden bar; matches critical `<style>` in `BaseLayout.astro`. */
   overflow-y: scroll;
   overflow-x: hidden;
@@ -331,7 +330,7 @@ p:last-child {
   position: relative;
   z-index: 2;
   isolation: isolate;
-  padding-top: calc(var(--header-h, 4.5rem) + clamp(0.5rem, 2vw, 1rem));
+  padding-top: var(--space-lg);
   padding-bottom: clamp(0.5rem, 2vw, 0.85rem);
   background:
     radial-gradient(ellipse 85% 48% at 16% 8%, rgba(52, 88, 138, 0.1) 0%, transparent 50%),
