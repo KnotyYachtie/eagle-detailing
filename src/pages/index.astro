@@ -639,11 +639,21 @@ import yacht2 from '../../assets/yacht2.png';
 
   @media (max-width: 820px) {
     /*
-      One phone overscan token (settled / load-intro): same crop + translateY as before; scale
-      bumped slightly so the bottom edge clears the charcoal media backdrop on tall iOS viewports.
+      Phone crop token (--hero-phone-cover-scale: 1.092) + translateY unchanged from approved pass.
+      --hero-ios-bottom-bleed: hero floor follows visualViewport; extend .hero__media into the
+      home-indicator / bottom-chrome slack so that strip shows photo, not page canvas.
     */
     .hero {
       --hero-phone-cover-scale: 1.092;
+      --hero-ios-bottom-bleed: max(env(safe-area-inset-bottom, 0px), 29px);
+      overflow-y: visible;
+    }
+
+    .hero__media {
+      bottom: calc(-1 * var(--hero-ios-bottom-bleed));
+      min-height: calc(
+        100% + env(safe-area-inset-top, 0px) + var(--home-prescroll-y, 0px) + var(--hero-ios-bottom-bleed)
+      );
     }
 
     .hero__img {
@@ -806,7 +816,8 @@ import yacht2 from '../../assets/yacht2.png';
 
     html[data-home-load-intro] .hero__media {
       min-height: calc(
-        100% + env(safe-area-inset-top, 0px) + var(--home-prescroll-y, 0px) + clamp(14px, 4.25vw, 26px)
+        100% + env(safe-area-inset-top, 0px) + var(--home-prescroll-y, 0px) + clamp(14px, 4.25vw, 26px) +
+          var(--hero-ios-bottom-bleed, 0px)
       );
     }
 
