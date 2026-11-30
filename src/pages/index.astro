@@ -256,10 +256,6 @@ import yacht2 from '../../assets/yacht2.png';
   .hero {
     position: relative;
     z-index: 2;
-    /* Uniform cover overscan: same crop composition at every viewport (fills iOS dynamic toolbar slack). */
-    --hero-cover-overscan: 1.104;
-    --hero-cover-focal-x: 48%;
-    --hero-cover-focal-y: 42%;
     /* Shared with WaveDivider strip + metrics band height */
     --hero-wave-strip-height: clamp(12.5rem, 21vw, 17rem);
     /*
@@ -615,16 +611,79 @@ import yacht2 from '../../assets/yacht2.png';
     max-width: none;
     height: 100%;
     object-fit: cover;
-    object-position: var(--hero-cover-focal-x) var(--hero-cover-focal-y);
-    transform: scale(var(--hero-cover-overscan));
-    transform-origin: center center;
-    will-change: transform;
+    /* When cover crops only top/bottom, horizontal % does nothing — translateX always shifts the frame */
+    object-position: 46% top;
+    /* Nudge frame + zoom for hero crop (tune per asset). */
+    transform: translate3d(
+      clamp(-0.35rem, -0.85vw, 0.85rem),
+      clamp(0rem, 0.35vmin, 0.45rem),
+      0
+    )
+      scale(1.075);
+    transform-origin: center top;
+  }
+
+  /*
+    Tablet/mobile: keep more of the top of the source photo visible. The desktop crop nudges
+    downward and zooms in more aggressively, which can read as "cut off" on iPad.
+  */
+  @media (max-width: 1200px) {
+    .hero__img {
+      object-position: 48% top;
+      /*
+        iPad/tablet overscan: push the frame upward so the top edge always stays photo-filled.
+      */
+      transform: translate3d(clamp(-0.2rem, -0.5vw, 0.3rem), -1.15rem, 0) scale(1.05);
+    }
+  }
+
+  @media (max-width: 820px) {
+    /*
+      One phone overscan token (settled / load-intro): same crop + translateY as before; scale
+      bumped slightly so the bottom edge clears the charcoal media backdrop on tall iOS viewports.
+    */
+    .hero {
+      --hero-phone-cover-scale: 1.092;
+    }
+
+    .hero__img {
+      object-position: 50% top;
+      transform: translate3d(0, -1.05rem, 0) scale(1.04);
+    }
+  }
+
+  @media not (prefers-reduced-motion: reduce) {
+    /* Slightly stronger zoom on home so the bottom edge still fills the frame */
+    html[data-home-load-intro] .hero__img {
+      transform: translate3d(
+          clamp(-0.35rem, -0.85vw, 0.85rem),
+          clamp(0rem, 0.35vmin, 0.45rem),
+          0
+        )
+        scale(1.095);
+    }
+  }
+
+  @media (max-width: 1200px) {
+    @media not (prefers-reduced-motion: reduce) {
+      html[data-home-load-intro] .hero__img {
+        transform: translate3d(clamp(-0.2rem, -0.5vw, 0.3rem), -1.15rem, 0) scale(1.085);
+      }
+    }
+  }
+
+  @media (max-width: 820px) {
+    @media not (prefers-reduced-motion: reduce) {
+      html[data-home-load-intro] .hero__img {
+        transform: translate3d(0, -1.05rem, 0) scale(var(--hero-phone-cover-scale));
+      }
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .hero__img {
-      transform: scale(var(--hero-cover-overscan));
-      object-position: var(--hero-cover-focal-x) var(--hero-cover-focal-y);
+      transform: translate3d(clamp(-0.35rem, -0.85vw, 0.85rem), 0, 0) scale(1.075);
+      object-position: 46% 10%;
     }
 
     html[data-home-load-intro] .hero__media,
