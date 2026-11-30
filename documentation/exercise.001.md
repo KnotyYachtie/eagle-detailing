@@ -45,7 +45,7 @@ When a row documents a **mistake path**, prefer an explicit **“Should have bee
 | | |
 |--|--|
 | **Where we started** | Mobile settled crop: `50% top`, `center top` origin, `translate3d(0,-1.05rem,0) scale(1.075)` on `html[data-home-load-intro] .hero__img` — charcoal `.hero__media` gradient peeked at bottom on tall iOS viewports. |
-| **Where we landed** | **Same crop/transform** (`--hero-phone-cover-scale: 1.092`). Bottom strip was **`#050505` canvas** below `visualViewport` hero floor — not img scale. **`--hero-ios-bottom-bleed`** extends `.hero__media` through home-indicator slack; `overflow-y: visible` on `.hero` so bleed is not clipped. Prescroll/header untouched. |
+| **Where we landed** | **Same crop/transform** (`1.092`). Strip = canvas below hero floor. **`--hero-ios-bottom-bleed`** on `.hero__media`; **`overflow-x: clip` + `overflow-y: visible`** (not `hidden`+`visible` → `auto` in WebKit); **`z-index: 4`** so bleed isn’t covered by `.domains` (3). Prescroll/header untouched. |
 | **Empathy signal** | Scale up slightly — do not reframe the approved photo. |
 | **Design system tie** | Hero choreography stays in `index.astro` only. |
 | **Tension / gap** | Tune `--hero-phone-cover-scale` only with a new hero asset or owner QA on device. |
