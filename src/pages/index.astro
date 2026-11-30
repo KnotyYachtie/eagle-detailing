@@ -646,7 +646,14 @@ import yacht2 from '../../assets/yacht2.png';
     .hero {
       --hero-phone-cover-scale: 1.092;
       --hero-ios-bottom-bleed: max(env(safe-area-inset-bottom, 0px), 29px);
+      /*
+        clip + visible: avoids the spec rule where overflow-x:hidden forces overflow-y:auto
+        (scroll container clips bleed). Stack above .domains (z-index 3) so the bleed isn’t
+        painted over by the next section’s backdrop.
+      */
+      overflow-x: clip;
       overflow-y: visible;
+      z-index: 4;
     }
 
     .hero__media {
@@ -659,6 +666,15 @@ import yacht2 from '../../assets/yacht2.png';
     .hero__img {
       object-position: 50% top;
       transform: translate3d(0, -1.05rem, 0) scale(1.04);
+    }
+  }
+
+  @supports not (overflow: clip) {
+    @media (max-width: 820px) {
+      .hero {
+        overflow-x: hidden;
+        overflow-y: hidden;
+      }
     }
   }
 
