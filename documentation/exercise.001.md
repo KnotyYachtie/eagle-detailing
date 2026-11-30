@@ -40,6 +40,18 @@ When a row documents a **mistake path**, prefer an explicit **“Should have bee
 
 ---
 
+## Hero cover overscan (Nov 2026 iOS edge)
+
+| | |
+|--|--|
+| **Where we started** | Per-breakpoint `scale()` + upward `translateY` on `.hero__img` with `transform-origin: top` — on tall/narrow iOS viewports the **`.hero__media` charcoal gradient** could peek through a **black bottom edge**. |
+| **Where we landed** | Single tokens on `.hero`: **`--hero-cover-overscan: 1.104`** (10.4% uniform zoom) + **`--hero-cover-focal-x/y`**; `object-fit: cover` + `transform-origin: center center` — same composition ratio at all widths. Prescroll/header untouched. |
+| **Empathy signal** | Full-bleed hero must cover the live viewport, including Safari toolbar slack, without device-specific hacks. |
+| **Design system tie** | Assumptions Canonical #2 unchanged; hero choreography in `index.astro` only. |
+| **Tension / gap** | Retune `--hero-cover-overscan` only when the hero asset changes. |
+
+---
+
 ## Polish — two-band vertical rhythm (Nov 2026 UI pass)
 
 | | |
