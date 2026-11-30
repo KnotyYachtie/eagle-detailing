@@ -667,13 +667,13 @@ import yacht2 from '../../assets/yacht2.png';
       bottom: 0;
       z-index: 4;
       pointer-events: none;
-      height: calc(var(--hero-ios-bottom-bleed) + clamp(2.75rem, 12vw, 4.5rem));
+      height: calc(var(--hero-ios-bottom-bleed) + clamp(1.5rem, 6vw, 2.25rem));
       background: linear-gradient(
         to bottom,
         transparent 0%,
-        rgba(3, 5, 10, 0.28) 32%,
-        rgba(3, 5, 10, 0.35) 45%,
-        rgba(3, 5, 10, 0.82) 78%,
+        rgba(3, 5, 10, 0.18) calc(100% - var(--hero-ios-bottom-bleed)),
+        rgba(3, 5, 10, 0.45) calc(100% - 14px),
+        rgba(3, 5, 10, 0.78) calc(100% - 5px),
         #03050a 100%
       );
     }
@@ -1120,17 +1120,14 @@ import yacht2 from '../../assets/yacht2.png';
       position: relative;
     }
 
-    .domains-band,
-    .domains-band__stage,
-    .domains-band__fig,
-    .domains-band__text {
+    .domains-band__fig {
       position: relative;
       z-index: 3;
     }
 
-    /* Full-width navy behind cards so hero bleed cannot show in layout gaps. */
-    .domains-band__stage {
-      background-color: #03050a;
+    .domains-band__plate,
+    .domains-band__float {
+      z-index: 3;
     }
   }
 
