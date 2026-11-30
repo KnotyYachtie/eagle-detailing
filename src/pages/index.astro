@@ -646,20 +646,35 @@ import yacht2 from '../../assets/yacht2.png';
     .hero {
       --hero-phone-cover-scale: 1.092;
       --hero-ios-bottom-bleed: max(env(safe-area-inset-bottom, 0px), 29px);
-      /*
-        clip + visible: avoids the spec rule where overflow-x:hidden forces overflow-y:auto
-        (scroll container clips bleed). Stack above .domains (z-index 3) so the bleed isn’t
-        painted over by the next section’s backdrop.
-      */
+      /* clip + visible: paired overflow (not hidden+visible → auto in WebKit). */
       overflow-x: clip;
       overflow-y: visible;
-      z-index: 4;
     }
 
     .hero__media {
       bottom: calc(-1 * var(--hero-ios-bottom-bleed));
       min-height: calc(
         100% + env(safe-area-inset-top, 0px) + var(--home-prescroll-y, 0px) + var(--hero-ios-bottom-bleed)
+      );
+    }
+
+  /* Dissolve bleed + wave-strip into domains navy; bottom band stays clear for Safari slack at load. */
+    .hero__media::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 4;
+      pointer-events: none;
+      height: calc(var(--hero-ios-bottom-bleed) + clamp(1.25rem, 5vw, 2rem));
+      background: linear-gradient(
+        to bottom,
+        #03050a 0%,
+        rgba(3, 5, 10, 0.78) 28%,
+        rgba(3, 5, 10, 0.22) calc(100% - var(--hero-ios-bottom-bleed) - 0.35rem),
+        transparent calc(100% - var(--hero-ios-bottom-bleed)),
+        transparent 100%
       );
     }
 
@@ -1084,6 +1099,34 @@ import yacht2 from '../../assets/yacht2.png';
 
   .domains.index-atmos > .u-container {
     z-index: 4;
+  }
+
+  @media (max-width: 820px) {
+    /*
+      Split stacking: wallpaper + grain below hero (z-index 2) so bleed keeps photo at load;
+      bands/figs above hero when scrolled (no section-level z-index / isolation trap).
+    */
+    .domains.index-atmos {
+      z-index: auto;
+      isolation: auto;
+    }
+
+    .domains.index-atmos::before {
+      z-index: 0;
+    }
+
+    .domains.index-atmos > .u-container {
+      z-index: auto;
+      position: relative;
+    }
+
+    .domains-band,
+    .domains-band__stage,
+    .domains-band__fig,
+    .domains-band__text {
+      position: relative;
+      z-index: 3;
+    }
   }
 
   .domains__header {
