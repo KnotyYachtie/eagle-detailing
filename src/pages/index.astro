@@ -658,7 +658,7 @@ import yacht2 from '../../assets/yacht2.png';
       );
     }
 
-  /* Dissolve bleed + wave-strip into domains navy; bottom band stays clear for Safari slack at load. */
+    /* Photo → domains navy: transparent at overlay top, solid #03050a at media bottom (incl. bleed). */
     .hero__media::after {
       content: '';
       position: absolute;
@@ -667,14 +667,14 @@ import yacht2 from '../../assets/yacht2.png';
       bottom: 0;
       z-index: 4;
       pointer-events: none;
-      height: calc(var(--hero-ios-bottom-bleed) + clamp(1.25rem, 5vw, 2rem));
+      height: calc(var(--hero-ios-bottom-bleed) + clamp(2.75rem, 12vw, 4.5rem));
       background: linear-gradient(
         to bottom,
-        #03050a 0%,
-        rgba(3, 5, 10, 0.78) 28%,
-        rgba(3, 5, 10, 0.22) calc(100% - var(--hero-ios-bottom-bleed) - 0.35rem),
-        transparent calc(100% - var(--hero-ios-bottom-bleed)),
-        transparent 100%
+        transparent 0%,
+        rgba(3, 5, 10, 0.28) 32%,
+        rgba(3, 5, 10, 0.35) 45%,
+        rgba(3, 5, 10, 0.82) 78%,
+        #03050a 100%
       );
     }
 
@@ -1126,6 +1126,11 @@ import yacht2 from '../../assets/yacht2.png';
     .domains-band__text {
       position: relative;
       z-index: 3;
+    }
+
+    /* Full-width navy behind cards so hero bleed cannot show in layout gaps. */
+    .domains-band__stage {
+      background-color: #03050a;
     }
   }
 
