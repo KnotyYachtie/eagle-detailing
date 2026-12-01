@@ -416,3 +416,16 @@ If you or a future assistant revisit this:
 
 This doc should give a future assistant or yourself everything needed to understand and further tweak the homepage hero behavior, typography, and chrome handling without rereading the entire chat.
 
+---
+
+## 7. Homepage image srcsets (current)
+
+`src/pages/index.astro` serves the homepage photos through `astro:assets` `getImage`. Style blocks and image behavior (crop, scale, `decoding`) are unchanged.
+
+- **Hero** WebP: `HERO_WIDTHS` `[960, 1400, 1800, 2016]`, quality **86**, `HERO_SIZES` `(max-width: 820px) 148vw, 120vw`. The hero `<img>` stays `decoding="sync"` and `fetchpriority="high"`.
+- **Plates** WebP: widths **400 / 560 / 720 / 960**, quality **84**, sizes `(max-width: 859px) 46vw, 260px`.
+- **Floats** WebP: widths **280 / 420 / 560 / 720**, quality **84**, sizes `(max-width: 859px) 37vw, 216px`.
+- **Aviation expand** WebP: widths **640 / 960 / 1280 / 1680**, quality **84**, sizes `100vw`.
+- **`og:image`**: width **1600**, JPEG, quality **82**.
+- Originals **`yacht6`**, **`yacht1`**, **`yacht2`**, and **`jet-2`** are not copied to `dist`. After `getImage`, the page drops each file from the private `globalThis.astroAsset.referencedImages` set (`astroAsset.referencedImages.delete`). That private hook may break on an Astro upgrade. The **`jethero3`** original stays, because **`/aviation`** still uses it.
+
