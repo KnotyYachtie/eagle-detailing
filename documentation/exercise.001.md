@@ -45,7 +45,7 @@ When a row documents a **mistake path**, prefer an explicit **“Should have bee
 | | |
 |--|--|
 | **Where we started** | Mobile settled crop: `50% top`, `center top` origin, `translate3d(0,-1.05rem,0) scale(1.075)` on `html[data-home-load-intro] .hero__img` — charcoal `.hero__media` gradient peeked at bottom on tall iOS viewports. |
-| **Where we landed** | **Same crop/transform** (`1.092`). Bleed + clip/visible; hero **z-index 2**; domains wallpaper auto, bands/figs **3**, stage **`#03050a`**; **`.hero__media::after`** fades **transparent → `#03050a`** (full bleed dissolved, not inverted). Prescroll/header untouched. |
+| **Where we landed** | At **`max-width: 820px`**: **`.hero`** is **`z-index: 1`**, **`overflow-x: clip`**, **`overflow-y: visible`** (without **`overflow: clip`**, both axes **`hidden`**). **`--hero-phone-cover-scale: 1.092`**. **`--hero-ios-bottom-bleed: max(env(safe-area-inset-bottom, 0px), 29px)`**. Phone intro crop stays **`object-position: 50% top`**, **`transform-origin: center top`**, **`translate3d(0, -1.05rem, 0)`** and **`scale(var(--hero-phone-cover-scale))`** on **`html[data-home-load-intro] .hero__img`**. **`.hero__media::after`** ends on **`rgb(8, 17, 30)`**, not **`#03050a`**. Phone domains wallpaper starts **`#08111e`** (**`z-index: auto`**). Extra phone domains **`padding-top`** term: **`clamp(1.75rem, 5.5vh, 3.25rem)`**. The later **`.domains-band__stage { filter: none; will-change: auto }`** wins. **`.domains-band__layout`** is **`position: relative; z-index: 3`**; fig, plate, and float stay **`z-index: 3`**. Header, prescroll, and viewport meta were not part of this junction. **`BaseLayout`** only gained a **`closingPromo`** footer prop. |
 | **Empathy signal** | Scale up slightly — do not reframe the approved photo. |
 | **Design system tie** | Hero choreography stays in `index.astro` only. |
 | **Tension / gap** | Tune `--hero-phone-cover-scale` only with a new hero asset or owner QA on device. |
@@ -57,7 +57,7 @@ When a row documents a **mistake path**, prefer an explicit **“Should have bee
 | | |
 |--|--|
 | **Where we started** | Chapter **`min-height: min(76vh, 42rem)`** and generous **`--domains-*` tokens** tuned when **three** bands stacked; on **two** bands the homepage read as excess dead scroll (especially mobile). |
-| **Where we landed** | Tighter **`--domains-chapter-pad-y`** / **`--domains-row-gap`**; band **`min-height: min(58vh, 34rem)`** desktop, **`min-height: 0`** mobile; mobile **`domains-band__lede`** hidden (mini explore carries copy); **`#aviation`** hairline + pad on **`≤719px`**; Process + CTA use **`u-section--tight`**. |
+| **Where we landed** | Tighter **`--domains-chapter-pad-y`** / **`--domains-row-gap`**; band **`min-height: min(58vh, 34rem)`** desktop, **`min-height: 0`** mobile; mobile **`domains-band__lede`** hidden (mini explore carries copy); **`#aviation`** hairline + pad on **`≤719px`**. Process is **`.page-close--home`** / **`.page-close__process`** (not **`u-section--tight`**). The old mid-page CTA band is the footer **`closingPromo`** row (**`.site-footer--home-close`**). |
 | **Empathy signal** | Continuous read, no “empty runway” between hero and Process. |
 | **Design system tie** | Same canvas / spine / motion; spacing only — no backbone promotion. |
 | **Tension / gap** | If a third domain returns, re-tune tokens as a set; do not restore old per-band vh floors without another IA pass. |
