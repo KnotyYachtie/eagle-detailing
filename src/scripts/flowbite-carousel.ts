@@ -118,8 +118,18 @@ function initOne(root: HTMLElement): () => void {
   return destroy;
 }
 
+const activeDestroys = new Set<() => void>();
+
 function initAllCarousels(): void {
-  document.querySelectorAll<HTMLElement>('[data-carousel="slide"], [data-carousel="static"]').forEach(initOne);
+  document.querySelectorAll<HTMLElement>('[data-carousel="slide"], [data-carousel="static"]').forEach((root) => {
+    const destroy = initOne(root);
+    if (destroy) activeDestroys.add(destroy);
+  });
+}
+
+function disposeCarousels(): void {
+  for (const destroy of activeDestroys) destroy();
+  activeDestroys.clear();
 }
 
 /** Idempotent: safe for Astro client navigations. */
@@ -129,6 +139,8 @@ export function armFlowbiteCarousel(): void {
   if (!w.__eagleFlowbiteCarouselOnPageLoad) {
     w.__eagleFlowbiteCarouselOnPageLoad = () => queueMicrotask(() => initAllCarousels());
     document.addEventListener('astro:page-load', w.__eagleFlowbiteCarouselOnPageLoad);
+    /* Old roots are detached on swap; their document `visibilitychange` listeners and timers are not. */
+    document.addEventListener('astro:before-swap', () => disposeCarousels());
   }
   queueMicrotask(() => initAllCarousels());
 }

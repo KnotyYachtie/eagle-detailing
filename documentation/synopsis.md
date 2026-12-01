@@ -379,16 +379,19 @@ This tells iOS/Android to tint the browser UI bars to a color sampled from the h
   - Load choreography keyframes and `html[data-home-load-intro]` timing.
   - **Domains (Apr 2026, rev. 3):** **Three tall chapters** on the **`index-atmos`** canvas (no sticky card shell) — **`#marine` / `#aviation` / `#automotive`**. **`domains-drift.ts`**: per-band **`[data-drifts-in]`** → **`.drifts-in--visible`**, **`[data-drift-scrub]`** exit fade/darken via **`--drift-exit`**, **Rellax** on **`.domains-drift .rellax`**, **`/#…`** → **`scrollIntoView`**, **`data-spine-active`** only in **central viewport** band (cleared when domains off-screen). **Scoped CSS:** entry **reveal-up** on **`.domains-band__layout`** (**`opacity`** + **`translateY(15%)`→0** (upward), **1.5s** **`ease`**, one-shot); disabled under **`prefers-reduced-motion: reduce`**. **Desktop ≥860px:** **staggered** two-column layout — shared **figure-then-copy** DOM; Aviation uses **`domains-band--flip`** (**RTL** on **`.domains-band__layout`**, **`ltr`** on fig + text) for **copy | figure** without per-domain pose blocks. **Spine:** **`a.domains-spine__link`** **`align-self: center`** desktop; **`≤719px`** spine hidden, **`.domains-band__eyebrow`** (Marine / Aviation / Automotive) above each **`h3`**; **rhythm** tokens (**`--domains-chapter-pad-y`**, **`--domains-row-gap`**, etc.); **no** drift **radial** / **wash** layers. **Automotive** collage uses **`assets/car.1.png`** / **`car.2.png`**. **Explore** links are **text-only** **`card-domain--mini`**. **`documentation/exercise.001.md`** sandbox tracks **rev. 2 → rev. 3** and tension vs **`assumptions.md`** motion line.
 - `src/scripts/domains-drift.ts`
-  - Rellax init, intersection reveal, exit scrub, hash navigation, teardown on **`pagehide`** (skipped when `prefers-reduced-motion` where noted in source).
+  - Rellax init, intersection reveal, exit scrub, hash navigation. **View Transitions do not fire `pagehide` and do not re-run this module.** `armDomainsDrift()` keeps a single `astro:page-load` listener: it disposes on `astro:before-swap` / `pagehide` and builds a fresh scroll listener, observers, and one Rellax instance when `.domains-drift` is in the document. `src/scripts/rellax-mount.ts` finishes Rellax teardown (the library’s `destroy()` leaves parked scroll/resize/touch listeners behind). The same mount is used by `marine-page-rellax.ts`, which also disposes on `astro:before-swap`.
+- `src/scripts/domain-reveal.ts`
+  - Abyss / card reveal observers, same single `astro:page-load` + `astro:before-swap` contract (homepage drift bands do not use these selectors today).
+- `src/scripts/flowbite-carousel.ts`
+  - Carousel timers and the `visibilitychange` listener are cleared on `astro:before-swap`, then started again on `astro:page-load`, so marine/aviation visits do not stack them.
+- `src/scripts/hero-metrics.ts`
+  - Count-up starts `METRICS_COUNT_START_AFTER_LOAD_MS` (`1700`ms) after load, matching the stat-bar rise. It is cancelled on swap and scheduled again when homepage metrics exist, so a client-side return does not leave the numbers stuck at `0` or stack rAF ticks.
 - `src/scripts/domain-cards.ts`
   - Overlay primary link label is taken from **`.card-domain__cta`** text (e.g. “A closer look”) instead of a hardcoded “Explore”.
 - `src/layouts/BaseLayout.astro`
   - Critical inline scroll/overflow CSS.
   - `dataHomeLoadIntro` → `data-home-load-intro` attribute on `<html>`.
   - `themeColor` prop and `<meta name="theme-color">`.
-- `src/scripts/hero-metrics.ts`
-  - Controlled when the count-up starts relative to the CSS stat reveal:
-    - `METRICS_COUNT_START_AFTER_LOAD_MS` currently `1700`ms.
 
 ---
 

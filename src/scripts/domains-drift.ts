@@ -4,9 +4,7 @@
  * hash → scrollIntoView, spine `data-spine-active` only while a chapter overlaps the viewport focus band.
  */
 
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-expect-error — rellax ships without types
-import Rellax from 'rellax';
+import { mountRellax } from './rellax-mount';
 
 const DRIFT_ROOT = '.domains-drift';
 const DRIFT_IN = '[data-drifts-in]';
@@ -16,7 +14,7 @@ function clamp(n: number, a: number, b: number): number {
   return Math.max(a, Math.min(b, n));
 }
 
-type RellaxInstance = { destroy: () => void; refresh: () => void };
+type RellaxHandle = { destroy: () => void };
 
 /**
  * Pick which chapter “owns” the spine highlight — only while that chapter meaningfully overlaps
@@ -88,16 +86,33 @@ function applyHashScroll(): void {
   /* Spine highlight comes from `pickSpineArticle` on scroll (viewport band), not forced here. */
 }
 
+let activeDrift: (() => void) | null = null;
+let boundDriftRoot: Element | null = null;
+
+/** Drop scroll listeners, observers, and the home Rellax instance. Safe to call twice. */
+export function disposeDomainsDrift(): void {
+  activeDrift?.();
+  activeDrift = null;
+  boundDriftRoot = null;
+}
+
 export function initDomainsDrift(): void {
   const root = document.querySelector(DRIFT_ROOT);
+  /* Same document nodes (first load's extra `astro:page-load`) — keep the Rellax cache from the early init. */
+  if (root && root === boundDriftRoot) return;
+
+  disposeDomainsDrift();
   if (!root) return;
+  boundDriftRoot = root;
 
   const rootEl = root as HTMLElement;
   const spine = createSpineSync(rootEl);
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let raf = 0;
-  let rellax: RellaxInstance | null = null;
+  let rellax: RellaxHandle | null = null;
+  let rellaxFrame = 0;
+  let rellaxCancelled = false;
 
   /** Fade + darken as block moves above viewport (leaving stage). */
   function scrubExit(): void {
@@ -133,17 +148,15 @@ export function initDomainsDrift(): void {
   if (!reduce) {
     const els = document.querySelectorAll(`${DRIFT_ROOT} .rellax`);
     if (els.length) {
-      requestAnimationFrame(() => {
-        try {
-          rellax = new Rellax(`${DRIFT_ROOT} .rellax`, {
-            center: true,
-            round: true,
-            vertical: true,
-            horizontal: false,
-          }) as RellaxInstance;
-        } catch {
-          rellax = null;
-        }
+      rellaxFrame = requestAnimationFrame(() => {
+        rellaxFrame = 0;
+        if (rellaxCancelled) return;
+        rellax = mountRellax(`${DRIFT_ROOT} .rellax`, {
+          center: true,
+          round: true,
+          vertical: true,
+          horizontal: false,
+        });
       });
     }
 
@@ -168,21 +181,45 @@ export function initDomainsDrift(): void {
     });
   }
 
+  const onLoadHash = (): void => applyHashScroll();
   window.addEventListener('hashchange', applyHashScroll);
   queueMicrotask(() => applyHashScroll());
-  window.addEventListener('load', applyHashScroll, { once: true });
+  if (document.readyState !== 'complete') {
+    window.addEventListener('load', onLoadHash, { once: true });
+  }
 
-  window.addEventListener(
-    'pagehide',
-    () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      driftIo?.disconnect();
-      driftIo = null;
-      rellax?.destroy();
-      rellax = null;
-      spine.dispose();
-    },
-    { once: true }
-  );
+  activeDrift = () => {
+    rellaxCancelled = true;
+    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('resize', onScroll);
+    window.removeEventListener('hashchange', applyHashScroll);
+    window.removeEventListener('load', onLoadHash);
+    if (rellaxFrame) cancelAnimationFrame(rellaxFrame);
+    rellaxFrame = 0;
+    cancelAnimationFrame(raf);
+    raf = 0;
+    driftIo?.disconnect();
+    driftIo = null;
+    rellax?.destroy();
+    rellax = null;
+    spine.dispose();
+  };
+}
+
+/**
+ * One `astro:page-load` listener for the life of the document.
+ * View Transitions swap the home DOM without `pagehide` and without re-running this module,
+ * so the previous scroll listener, observers, and Rellax instance must be dropped on the way out
+ * and created again when `/` is showing.
+ */
+export function armDomainsDrift(): void {
+  if (typeof document === 'undefined') return;
+  const w = window as Window & { __eagleDomainsDriftOnPageLoad?: () => void };
+  if (!w.__eagleDomainsDriftOnPageLoad) {
+    w.__eagleDomainsDriftOnPageLoad = () => queueMicrotask(() => initDomainsDrift());
+    document.addEventListener('astro:page-load', w.__eagleDomainsDriftOnPageLoad);
+    document.addEventListener('astro:before-swap', () => disposeDomainsDrift());
+    window.addEventListener('pagehide', () => disposeDomainsDrift());
+  }
+  queueMicrotask(() => initDomainsDrift());
 }
