@@ -19,10 +19,11 @@ For **current** guidance (soft mobile top edge, iOS compositing, prescroll, `the
 - `section.hero`:
   - `min-height: 100vh; min-height: 100svh;`
   - Flex, aligned `flex-start`, with metrics anchored near the bottom via `--hero-wave-strip-height`.
-  - Horizontal overflow clipped; vertical overflow clipped or `clip` when supported:
+  - Above `820px`, horizontal overflow is clipped and vertical overflow is clipped or `clip` when supported:
     - `overflow-x: hidden;`
     - `overflow-y: hidden;`
     - `@supports (overflow: clip) { .hero { overflow-y: clip; } }`
+  - At `max-width: 820px`, `.hero` is `overflow-x: clip`, `overflow-y: visible`, and `z-index: 1`. Browsers without `overflow: clip` use `overflow-x: hidden` and `overflow-y: hidden` at that breakpoint. Phone junction detail is in `documentation/exercise.001.md`.
 
 ### 1.2 iOS safe-area behavior (top edge)
 
@@ -58,15 +59,15 @@ Safari’s browser bar still samples page color; softness is handled on **hero-o
 ### 1.4 Hero media & image
 
 - `.hero__media`:
-  - `position: absolute; inset: 0; overflow: hidden; isolation: isolate;`
+  - `position: absolute`; top is `calc(-1 * env(safe-area-inset-top, 0px))`, other edges `0`; `overflow: hidden; isolation: isolate;`
   - Background is a dark vertical gradient:
     - `background: linear-gradient(180deg, #1c1e22 0%, #141518 14%, #101114 38%, #0b0c0e 100%);`
   - Earlier we experimented with a **fallback background image** behind the PNG, but removed it because it caused a “restretch” / jitter on load.
 
 - `.hero__img`:
-  - `object-fit: cover; object-position: 46% top;`
-  - Slight static transform to tune framing (no longer animated on load).
-  - We explicitly removed **all scale animation** on both `.hero__media` and `.hero__img` to avoid hero “zoom” behavior.
+  - `object-fit: cover`; default `object-position: 46% top` (phone intro crop is `50% top`).
+  - Static `scale()` is still applied: desktop `1.075`; on `html[data-home-load-intro]` at `max-width: 820px`, `scale(var(--hero-phone-cover-scale))` with `--hero-phone-cover-scale: 1.092`.
+  - Load keyframes do not animate scale. `.hero__media` intro `transform` is `none`.
 
 ---
 
@@ -74,7 +75,7 @@ Safari’s browser bar still samples page color; softness is handled on **hero-o
 
 ### 2.1 Hero image intro
 
-We settled on a **simple blur + brightness + opacity ease-in**, with **no scale**:
+We settled on a **simple blur + brightness + opacity ease-in**. The keyframes do not scale (static cover `scale()` on `.hero__img` is separate; see §1.4):
 
 ```css
 @keyframes homeHeroImgIntro {
@@ -90,14 +91,14 @@ We settled on a **simple blur + brightness + opacity ease-in**, with **no scale*
 }
 
 html[data-home-load-intro] .hero__img {
-  opacity: 0;
+  opacity: 0.25;
   filter: blur(5px) brightness(0.55);
   animation: homeHeroImgIntro 2.1s cubic-bezier(0.25, 0.1, 0.25, 1) 0s forwards;
 }
 ```
 
 Key decisions:
-- **No scaling** during intro (we removed `homeHeroMediaDescale` and all hero scale transforms).
+- Intro keyframes do not scale (the old `homeHeroMediaDescale` animation is gone). Static cover `scale()` on `.hero__img` is still in the stylesheet.
 - Blur is modest (5px) and brightness comes from 0.55 → 1.
 - Duration is relatively long (2.1s) for a calm, luxury feel.
 
@@ -136,10 +137,10 @@ html[data-home-load-intro] .hero__metrics-inner {
   animation: homeStatRise 0.62s cubic-bezier(0.25, 0.1, 0.25, 1) 1.5s forwards;
 }
 
-/* t ≈ 2.5s – transparent header fade-in */
+/* t ≈ 1.5s – transparent header fade-in */
 html[data-home-load-intro] .site-header--transparent {
   opacity: 0;
-  animation: homeFadeOnly 0.62s cubic-bezier(0.25, 0.1, 0.25, 1) 2.5s forwards;
+  animation: homeFadeOnly 0.62s cubic-bezier(0.25, 0.1, 0.25, 1) 1.5s forwards;
 }
 ```
 
@@ -148,7 +149,7 @@ html[data-home-load-intro] .site-header--transparent {
   - Hero blur/brightness runs for 2.1s.
   - First word begins at 0.25s (intentionally overlapping the photo’s ease-in).
   - Domains and metrics begin together at 1.5s.
-  - Header/nav follows at ~2.5s.
+  - Header/nav fades with the domain links and metrics, at 1.5s.
 
 ---
 
@@ -325,7 +326,7 @@ body {
 }
 ```
 
-In `<head>` (inline critical style from `BaseLayout.astro`), we mirrored this behavior to avoid a first-paint mismatch.
+In `<head>` (inline critical style from `BaseLayout.astro`), we mirrored this behavior to avoid a first-paint mismatch. Current `global.css` still uses `overflow-y: scroll` and a hidden scrollbar; the page background is `var(--page-canvas, var(--color-navy))`, and the home canvas is `#050505`.
 
 ### 4.2 Mobile browser chrome color
 
@@ -368,6 +369,8 @@ Homepage usage:
 
 This tells iOS/Android to tint the browser UI bars to a color sampled from the hero rather than the default navy page background.
 
+That sky sample is the Apr 2026 experiment. Shipped shell (addendum above): default `theme-color` and canvas are `#050505`, and `transparentHeader` is on. The homepage does not pass `themeColor="#7ea8c0"`.
+
 ---
 
 ## 5. Files Touched
@@ -377,7 +380,7 @@ This tells iOS/Android to tint the browser UI bars to a color sampled from the h
   - Hero CSS: layout, animations, iOS safe-area, top feather.
   - Metrics CSS: base grid, mobile portrait stacked behavior, spacing, dividers, typography.
   - Load choreography keyframes and `html[data-home-load-intro]` timing.
-  - **Domains (Apr 2026, rev. 3):** **Three tall chapters** on the **`index-atmos`** canvas (no sticky card shell) — **`#marine` / `#aviation` / `#automotive`**. **`domains-drift.ts`**: per-band **`[data-drifts-in]`** → **`.drifts-in--visible`**, **`[data-drift-scrub]`** exit fade/darken via **`--drift-exit`**, **Rellax** on **`.domains-drift .rellax`**, **`/#…`** → **`scrollIntoView`**, **`data-spine-active`** only in **central viewport** band (cleared when domains off-screen). **Scoped CSS:** entry **reveal-up** on **`.domains-band__layout`** (**`opacity`** + **`translateY(15%)`→0** (upward), **1.5s** **`ease`**, one-shot); disabled under **`prefers-reduced-motion: reduce`**. **Desktop ≥860px:** **staggered** two-column layout — shared **figure-then-copy** DOM; Aviation uses **`domains-band--flip`** (**RTL** on **`.domains-band__layout`**, **`ltr`** on fig + text) for **copy | figure** without per-domain pose blocks. **Spine:** **`a.domains-spine__link`** **`align-self: center`** desktop; **`≤719px`** spine hidden, **`.domains-band__eyebrow`** (Marine / Aviation / Automotive) above each **`h3`**; **rhythm** tokens (**`--domains-chapter-pad-y`**, **`--domains-row-gap`**, etc.); **no** drift **radial** / **wash** layers. **Automotive** collage uses **`assets/car.1.png`** / **`car.2.png`**. **Explore** links are **text-only** **`card-domain--mini`**. **`documentation/exercise.001.md`** sandbox tracks **rev. 2 → rev. 3** and tension vs **`assumptions.md`** motion line.
+  - **Domains (current; motion from Apr 2026 rev. 3):** **Two tall chapters** on the **`index-atmos`** canvas (no sticky card shell) — **`#marine` / `#aviation`**. Rev. 3 shipped a third **`#automotive`** chapter; that chapter, route, and collage are gone (archive in **`documentation/exercise.001.md`**). **`domains-drift.ts`**: per-band **`[data-drifts-in]`** → **`.drifts-in--visible`**, **`[data-drift-scrub]`** exit fade/darken via **`--drift-exit`**, **Rellax** on **`.domains-drift .rellax`**, **`/#…`** → **`scrollIntoView`**, **`data-spine-active`** only in **central viewport** band (cleared when domains off-screen). **Scoped CSS:** entry **reveal-up** on **`.domains-band__layout`** (**`opacity`** + **`translateY(15%)`→0** (upward), **1.5s** **`ease`**, one-shot); disabled under **`prefers-reduced-motion: reduce`**. **Desktop ≥860px:** **staggered** two-column layout — shared **figure-then-copy** DOM; Aviation uses **`domains-band--flip`** (**RTL** on **`.domains-band__layout`**, **`ltr`** on fig + text) for **copy | figure** without per-domain pose blocks. **Spine:** **`a.domains-spine__link`** **`align-self: center`** desktop; **`≤719px`** spine hidden, **`.domains-band__eyebrow`** (Marine / Aviation) above each **`h3`**; **rhythm** tokens (**`--domains-chapter-pad-y`**, **`--domains-row-gap`**, etc.); **no** drift **radial** / **wash** layers. **Explore** links are **text-only** **`card-domain--mini`**. **`documentation/exercise.001.md`** holds the current two-domain row plus the rev. 2 → rev. 3 archive.
 - `src/scripts/domains-drift.ts`
   - Rellax init, intersection reveal, exit scrub, hash navigation. **View Transitions do not fire `pagehide` and do not re-run this module.** `armDomainsDrift()` keeps a single `astro:page-load` listener: it disposes on `astro:before-swap` / `pagehide` and builds a fresh scroll listener, observers, and one Rellax instance when `.domains-drift` is in the document. `src/scripts/rellax-mount.ts` finishes Rellax teardown (the library’s `destroy()` leaves parked scroll/resize/touch listeners behind). The same mount is used by `marine-page-rellax.ts`, which also disposes on `astro:before-swap`.
 - `src/scripts/domain-reveal.ts`
