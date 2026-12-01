@@ -646,19 +646,20 @@ import yacht2 from '../../assets/yacht2.png';
     .hero {
       --hero-phone-cover-scale: 1.092;
       --hero-ios-bottom-bleed: max(env(safe-area-inset-bottom, 0px), 29px);
+      --hero-dissolve: clamp(5.25rem, 18vh, 7.5rem);
       /* clip + visible: paired overflow (not hidden+visible → auto in WebKit). */
       overflow-x: clip;
       overflow-y: visible;
     }
 
     .hero__media {
-      bottom: calc(-1 * var(--hero-ios-bottom-bleed));
+      bottom: calc(-1 * (var(--hero-ios-bottom-bleed) + var(--hero-dissolve)));
       min-height: calc(
-        100% + env(safe-area-inset-top, 0px) + var(--home-prescroll-y, 0px) + var(--hero-ios-bottom-bleed)
+        100% + env(safe-area-inset-top, 0px) + var(--home-prescroll-y, 0px) + var(--hero-ios-bottom-bleed) +
+          var(--hero-dissolve)
       );
     }
 
-    /* Photo → domains navy: transparent at overlay top, solid #03050a at media bottom (incl. bleed). */
     .hero__media::after {
       content: '';
       position: absolute;
@@ -667,13 +668,17 @@ import yacht2 from '../../assets/yacht2.png';
       bottom: 0;
       z-index: 4;
       pointer-events: none;
-      height: calc(var(--hero-ios-bottom-bleed) + clamp(1.5rem, 6vw, 2.25rem));
+      height: calc(var(--hero-ios-bottom-bleed) + var(--hero-dissolve) + clamp(3.75rem, 14vw, 5.5rem));
       background: linear-gradient(
         to bottom,
         transparent 0%,
-        rgba(3, 5, 10, 0.18) calc(100% - var(--hero-ios-bottom-bleed)),
-        rgba(3, 5, 10, 0.45) calc(100% - 14px),
-        rgba(3, 5, 10, 0.78) calc(100% - 5px),
+        rgba(3, 5, 10, 0.04) 22%,
+        rgba(3, 5, 10, 0.1) 36%,
+        rgba(3, 5, 10, 0.22) 50%,
+        rgba(3, 5, 10, 0.4) 64%,
+        rgba(3, 5, 10, 0.62) 76%,
+        rgba(3, 5, 10, 0.82) 88%,
+        rgba(3, 5, 10, 0.94) 95%,
         #03050a 100%
       );
     }
@@ -848,7 +853,7 @@ import yacht2 from '../../assets/yacht2.png';
     html[data-home-load-intro] .hero__media {
       min-height: calc(
         100% + env(safe-area-inset-top, 0px) + var(--home-prescroll-y, 0px) + clamp(14px, 4.25vw, 26px) +
-          var(--hero-ios-bottom-bleed, 0px)
+          var(--hero-ios-bottom-bleed, 0px) + var(--hero-dissolve, 0px)
       );
     }
 
@@ -1107,6 +1112,12 @@ import yacht2 from '../../assets/yacht2.png';
       bands/figs above hero when scrolled (no section-level z-index / isolation trap).
     */
     .domains.index-atmos {
+      --hero-ios-bottom-bleed: max(env(safe-area-inset-bottom, 0px), 29px);
+      --hero-dissolve: clamp(5.25rem, 18vh, 7.5rem);
+      margin-top: 0;
+      padding-top: calc(
+        var(--hero-ios-bottom-bleed) + var(--hero-dissolve) + clamp(2.75rem, 8vw, 3.5rem)
+      );
       z-index: auto;
       isolation: auto;
     }
