@@ -12,7 +12,16 @@ const ABYSS_REVEAL_DELAY_MS = 100;
 const INTRO_HEAD_START_BEFORE_CARDS_MS = 520;
 const CARD_REVEAL_DELAY_MS = 80;
 
+let revealStop: (() => void) | null = null;
+
+export function disposeDomainReveal(): void {
+  revealStop?.();
+  revealStop = null;
+}
+
 export function initDomainReveal(): void {
+  disposeDomainReveal();
+
   const cards = document.querySelectorAll<HTMLElement>(CARD_SEL);
   const abyssEls = document.querySelectorAll<HTMLElement>(ABYSS_SEL);
   const introEl = document.querySelector<HTMLElement>(INTRO_SEL);
@@ -23,6 +32,8 @@ export function initDomainReveal(): void {
     abyssEls.forEach((el) => el.classList.add('domains-abyss-in'));
     return;
   }
+
+  if (!cards.length && !abyssEls.length) return;
 
   const disconnectors: Array<() => void> = [];
   const pendingTimeouts: ReturnType<typeof setTimeout>[] = [];
@@ -81,12 +92,26 @@ export function initDomainReveal(): void {
     armCardReveal();
   }
 
-  window.addEventListener(
-    'pagehide',
-    () => {
-      pendingTimeouts.forEach((id) => clearTimeout(id));
-      disconnectors.forEach((fn) => fn());
-    },
-    { once: true }
-  );
+  revealStop = () => {
+    pendingTimeouts.forEach((id) => clearTimeout(id));
+    pendingTimeouts.length = 0;
+    disconnectors.forEach((fn) => fn());
+    disconnectors.length = 0;
+  };
+}
+
+/**
+ * Same navigation contract as domains drift: the module runs once, View Transitions
+ * do not fire `pagehide`, so observers are cleared on swap and rebound when this page's nodes exist.
+ */
+export function armDomainReveal(): void {
+  if (typeof document === 'undefined') return;
+  const w = window as Window & { __eagleDomainRevealOnPageLoad?: () => void };
+  if (!w.__eagleDomainRevealOnPageLoad) {
+    w.__eagleDomainRevealOnPageLoad = () => queueMicrotask(() => initDomainReveal());
+    document.addEventListener('astro:page-load', w.__eagleDomainRevealOnPageLoad);
+    document.addEventListener('astro:before-swap', () => disposeDomainReveal());
+    window.addEventListener('pagehide', () => disposeDomainReveal());
+  }
+  queueMicrotask(() => initDomainReveal());
 }

@@ -325,14 +325,14 @@ for (const img of [heroImage, yacht1, yacht2, jet2]) {
 <script>
   import { initLoadDebug } from '../scripts/load-debug';
   import { initDomainCards } from '../scripts/domain-cards';
-  import { initDomainReveal } from '../scripts/domain-reveal';
-  import { initDomainsDrift } from '../scripts/domains-drift';
-  import { initHeroMetrics } from '../scripts/hero-metrics';
+  import { armDomainReveal } from '../scripts/domain-reveal';
+  import { armDomainsDrift } from '../scripts/domains-drift';
+  import { armHeroMetrics } from '../scripts/hero-metrics';
   initLoadDebug();
   initDomainCards();
-  initDomainReveal();
-  initDomainsDrift();
-  initHeroMetrics();
+  armDomainReveal();
+  armDomainsDrift();
+  armHeroMetrics();
 </script>
 
 <style>
